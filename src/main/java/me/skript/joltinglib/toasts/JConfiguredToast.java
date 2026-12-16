@@ -14,7 +14,12 @@ public final class JConfiguredToast {
     private static final Map<String, String> WARNINGS = new ConcurrentHashMap<>();
     private JConfiguredToast() {}
 
-    public record Definition(boolean enabled, JToastType type, Material material, int model, String message) {}
+    public record Definition(boolean enabled, JToastType type, Material material, int model, String message,
+                             org.bukkit.NamespacedKey itemModel) {
+        public Definition(boolean enabled, JToastType type, Material material, int model, String message) {
+            this(enabled, type, material, model, message, null);
+        }
+    }
 
     public static Definition read(ConfigurationSection section) {
         if (section == null || !section.getBoolean("enabled", false)) return null;
@@ -34,7 +39,8 @@ public final class JConfiguredToast {
                 || number.doubleValue() != number.intValue()) throw new IllegalArgumentException("custom-model-data must be a non-negative integer");
         String message = section.getString("message", "");
         if (message.isBlank() || message.length() > 512) throw new IllegalArgumentException("message must contain 1-512 characters");
-        return new Definition(true, type, material, number.intValue(), message);
+        return new Definition(true, type, material, number.intValue(), message,
+                me.skript.joltinglib.items.JItemModels.parse(section.getString("item-model")));
     }
 
     public static void send(Plugin plugin, ConfigurationSection messages, String path, Player player, Map<String, String> values) {
@@ -52,7 +58,7 @@ public final class JConfiguredToast {
             if (toast == null) return;
             String text = placeholders.apply(toast.message()).replace("{player}", player.getName());
             new JToastBuilder().setPlayer(player).setType(toast.type()).setIcon(toast.material())
-                    .setCustomModelData(toast.model()).setMessage(text).send();
+                    .setCustomModelData(toast.model()).setItemModel(toast.itemModel()).setMessage(text).send();
             WARNINGS.remove(key);
         } catch (RuntimeException exception) {
             String reason = String.valueOf(exception.getMessage());

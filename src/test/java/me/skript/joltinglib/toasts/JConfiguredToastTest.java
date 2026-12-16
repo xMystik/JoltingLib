@@ -5,6 +5,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JConfiguredToastTest {
+    @Test void supportsDedicatedModelWithLegacyFallback() {
+        var config = config(); config.set("item-model", "nexo:information");
+        var result = JConfiguredToast.read(config);
+        assertEquals("nexo:information", result.itemModel().toString());
+        assertEquals(117, result.model());
+        config.set("item-model", "bad key");
+        assertThrows(IllegalArgumentException.class, () -> JConfiguredToast.read(config));
+    }
     private YamlConfiguration config() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("enabled", true);

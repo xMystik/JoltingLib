@@ -11,6 +11,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JToastTest {
+    @Test void preservesItemModelComponent() {
+        JsonObject item = icon();
+        item.getAsJsonObject("components").addProperty("minecraft:item_model", "nexo:information");
+        JsonObject display = JsonParser.parseString(JToast.payload(JToastType.TASK, item, "Test")).getAsJsonObject().getAsJsonObject("display");
+        assertEquals(item, display.getAsJsonObject("icon"));
+        item.getAsJsonObject("components").addProperty("minecraft:item_model", "nexo:other");
+        assertEquals("nexo:information", display.getAsJsonObject("icon").getAsJsonObject("components").get("minecraft:item_model").getAsString());
+    }
     @Test void payloadRequiresOnlyTheNotificationCriterion() {
         JsonObject payload = JsonParser.parseString(JToast.payload(JToastType.TASK, icon(), "Test")).getAsJsonObject();
         assertEquals("notification", payload.getAsJsonArray("requirements").get(0).getAsJsonArray().get(0).getAsString());
@@ -59,6 +67,7 @@ class JToastTest {
         assertNotNull(JToastBuilder.class.getMethod("send"));
         assertNotNull(JToast.class.getMethod("sendToast", Player.class, JToastType.class, Material.class, String.class));
         assertNotNull(JToast.class.getMethod("sendToast", Player.class, JToastType.class, Material.class, int.class, String.class));
+        assertNotNull(JToast.class.getMethod("sendToast", Player.class, JToastType.class, Material.class, org.bukkit.NamespacedKey.class, String.class));
         assertNotNull(JToast.class.getMethod("sendToast", Player.class, JToastType.class, ItemStack.class, String.class));
     }
 }

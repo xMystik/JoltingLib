@@ -18,6 +18,12 @@ import me.skript.joltinglib.text.JText;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 
 public class JToast {
+    /** Dedicated item-model icon. Existing overloads retain their original behaviour. */
+    public static void sendToast(Player player, JToastType type, Material icon, NamespacedKey itemModel, String message) {
+        ItemStack stack = new ItemStack(Objects.requireNonNull(icon, "icon"));
+        stack.editMeta(meta -> meta.setItemModel(Objects.requireNonNull(itemModel, "itemModel")));
+        sendToast(player, type, stack, message);
+    }
     /** Existing material-only calls remain compatible. */
     public static void sendToast(Player player, JToastType type, Material icon, String message) {
         sendToast(player, type, new ItemStack(Objects.requireNonNull(icon, "icon")), message);

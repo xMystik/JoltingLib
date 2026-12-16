@@ -233,6 +233,13 @@ public class JItemBuilder {
         return this;
     }
 
+    /** Applies an optional item-model alongside a legacy numeric model field. */
+    public JItemBuilder setItemModelFromConfig(org.bukkit.configuration.ConfigurationSection section, String legacyPath) {
+        NamespacedKey key = JItemModels.read(section, legacyPath);
+        if (key != null) meta.setItemModel(key);
+        return this;
+    }
+
     /**
      * Sets the amount of items in the stack
      *

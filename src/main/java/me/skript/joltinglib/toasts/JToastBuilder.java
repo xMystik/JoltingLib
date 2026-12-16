@@ -12,6 +12,7 @@ public class JToastBuilder {
     private Material icon;
     private ItemStack itemIcon;
     private Integer customModelData;
+    private org.bukkit.NamespacedKey itemModel;
     private String message;
 
     /**
@@ -53,6 +54,12 @@ public class JToastBuilder {
         return this;
     }
 
+    /** Optional dedicated item model; existing material and numeric-model calls are unchanged. */
+    public JToastBuilder setItemModel(org.bukkit.NamespacedKey itemModel) {
+        this.itemModel = itemModel;
+        return this;
+    }
+
     /**
      * @param message the message after the introduction of the Toast
      */
@@ -67,6 +74,7 @@ public class JToastBuilder {
     public void send() {
         ItemStack snapshot = itemIcon == null ? new ItemStack(Objects.requireNonNull(icon, "icon")) : itemIcon.clone();
         JToast.applyModelData(snapshot, customModelData);
+        if (itemModel != null) snapshot.editMeta(meta -> meta.setItemModel(itemModel));
         JToast.sendToast(player, type, snapshot, message);
     }
 }
